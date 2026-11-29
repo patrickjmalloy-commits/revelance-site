@@ -1380,7 +1380,8 @@ setTimeout(()=>{const t=document.querySelector(hash);if(t){window.scrollTo({top:
   padding:4px 8px;line-height:1;flex-shrink:0}
 #rv-banner-close:hover{color:#fff}
 @keyframes rvSlideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-@media(max-width:600px){#rv-banner-inner{gap:10px}#rv-banner p{font-size:.82rem}}
+.rvb-short{display:none}
+@media(max-width:600px){#rv-banner{padding:12px 12px 12px 16px}#rv-banner-inner{flex-wrap:nowrap;gap:10px;justify-content:flex-start}#rv-banner p{font-size:.8rem;line-height:1.35;min-width:0;flex:1}#rv-banner-cta{padding:9px 12px;font-size:.78rem}#rv-banner-close{padding:6px;font-size:1.1rem}.rvb-full{display:none}.rvb-short{display:inline}}
 </style>
 <div id="rv-banner" role="complementary" aria-label="Event announcement">
   <div id="rv-banner-inner">
@@ -1445,10 +1446,10 @@ revIdle(function(){
   recentPast.sort(function(a,b){ return b.endDt - a.endDt; });
 
   // ── FORMAT AUTO DATE STRING ───────────────────────────────────────────
-  function fmtDate(dateStr) {
+  function fmtDate(dateStr, short) {
     var p = dateStr.split('-').map(Number);
     var d = new Date(p[0], p[1]-1, p[2]);
-    return d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+    return d.toLocaleDateString('en-US', short ? { month:'long', day:'numeric' } : { weekday:'long', month:'long', day:'numeric' });
   }
 
   // ── DETERMINE ACTIVE BANNER ───────────────────────────────────────────
@@ -1476,6 +1477,8 @@ revIdle(function(){
     activeBanner = {
       msg: ovr ? ovr.promoMsg
                 : '<span>' + fmtDate(ev.date) + '</span> — ' + ev.title + ' at Revelance.',
+      msgShort: ovr ? ovr.promoMsg
+                : '<span>' + fmtDate(ev.date, true) + '</span> — ' + ev.title,
       cta: ovr ? ovr.promoCta : 'Learn More →',
       url: ovr ? ovr.promoUrl : (ev.shareUrl !== '/events/' ? ev.shareUrl : ('/events/#' + ev.cardId)),
       id:  ev.cardId + '-promo'
@@ -1521,7 +1524,9 @@ revIdle(function(){
   var cta    = document.getElementById('rv-banner-cta');
   if (!banner || !msg || !cta) return;
 
-  msg.innerHTML   = activeBanner.msg;
+  // Phones show a shorter message so the bar stays one row (see .rvb-short).
+  var shortMsg = (activeBanner.msgShort || activeBanner.msg);
+  msg.innerHTML   = '<span class="rvb-full">' + activeBanner.msg + '</span><span class="rvb-short">' + shortMsg + '</span>';
   cta.textContent = activeBanner.cta;
   cta.href        = activeBanner.url;
 

@@ -635,11 +635,12 @@ document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',
   padding:4px 8px;line-height:1;flex-shrink:0}
 #rv-banner-close:hover{color:#fff}
 @keyframes rvSlideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-@media(max-width:600px){#rv-banner-inner{gap:10px}#rv-banner p{font-size:.82rem}}
+.rvb-short{display:none}
+@media(max-width:600px){#rv-banner{padding:12px 12px 12px 16px}#rv-banner-inner{flex-wrap:nowrap;gap:10px;justify-content:flex-start}#rv-banner p{font-size:.8rem;line-height:1.35;min-width:0;flex:1}#rv-banner-cta{padding:9px 12px;font-size:.78rem}#rv-banner-close{padding:6px;font-size:1.1rem}.rvb-full{display:none}.rvb-short{display:inline}}
 </style>
 <div id="rv-banner" role="complementary" aria-label="Return visitor message">
   <div id="rv-banner-inner">
-    <p>Welcome back. <span>Your event details are saved</span> — pick up where you left off and we'll have a recommendation waiting.</p>
+    <p><span class="rvb-full">Welcome back. <span>Your event details are saved</span> — pick up where you left off and we'll have a recommendation waiting.</span><span class="rvb-short">Welcome back. <span>Your event details are saved.</span></span></p>
     <a id="rv-banner-cta" href="/plan-your-event/">Continue Planning →</a>
     <button id="rv-banner-close" aria-label="Dismiss">✕</button>
   </div>

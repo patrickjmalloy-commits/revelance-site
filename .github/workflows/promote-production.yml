@@ -37,6 +37,19 @@ jobs:
       - name: Site rules
         run: python3 .github/scripts/site_rules.py
 
+      # Hero readability: renders every photo hero at 1440 and 390 and fails
+      # when the subtitle is under 4.5:1 or the headline gold under 3:1 against
+      # the brightest pixel behind it (css/hero.css carries the treatment).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.63.0 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+      - name: Hero readability
+        run: node .github/scripts/hero_contrast.js
+
       - name: Work out what would go live
         id: meta
         run: |

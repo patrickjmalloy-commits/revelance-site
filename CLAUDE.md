@@ -63,6 +63,15 @@ request while it fails.
   deleted within two weeks of the event.
 - **Menu:** the About menu links "Explore the Building" and the Memberships menu
   links "Virtual Address".
+- **Hero readability** (`node .github/scripts/hero_contrast.js`, also run by the
+  release workflow): on every page with a photo hero, the subtitle measures at
+  least 4.5:1 and the headline gold at least 3:1 against the brightest pixel
+  behind them, at 1440 and 390 wide. The treatment lives in `css/hero.css`
+  (column scrim on desktop, top-weighted scrim on phones, even scrim on the
+  centered homepage hero, 82% white subtitle). Hero subtitles carry a full
+  version and a one-sentence phone version (`.hero-sub-full` / `.hero-sub-short`).
+  Swap a hero photo, then run the check; if it fails, pick a darker crop or
+  photo rather than a heavier scrim.
 
 ## Deploy bundles
 

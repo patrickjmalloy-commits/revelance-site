@@ -690,6 +690,7 @@ function buildInput(formName, d) {
       ["Guests", d.guestCount],
       ["Spaces requested", d.spaces],
       ["Date", [d.startDate, d.endDate && d.endDate !== d.startDate ? `to ${d.endDate}` : ""].filter(Boolean).join(" ")],
+      ["Date flexibility", d.dateFlexible ? "Flexible, no date yet" : ""],
       ["Time", [d.startTime, d.endTime].filter(Boolean).join(" - ") || d.timePref],
       ["Budget", d.budget],
       ["Catering", d.catering],

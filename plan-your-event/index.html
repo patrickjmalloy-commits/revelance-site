@@ -445,6 +445,14 @@ main{padding:28px 16px 100px}
   </div>
 </div>
 
+<!-- No date yet: lets the lead continue as an inquiry (mutually exclusive with a chosen date) -->
+<div id="wiz-flex" style="margin:0 0 18px;padding:14px 16px;background:#fff;border:1.5px solid rgba(201,169,110,.35);border-radius:8px">
+  <label for="dateFlexible" style="display:flex;align-items:flex-start;gap:12px;cursor:pointer">
+    <input type="checkbox" id="dateFlexible" onchange="wzToggleFlexible(this.checked)" style="width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--gold-dark)">
+    <span><strong style="display:block;font-size:.9rem;color:var(--charcoal)">I don't have a date yet</strong><span style="display:block;font-size:.78rem;color:var(--ash);margin-top:2px">Skip the calendar. We'll send options and pricing and confirm availability when we follow up.</span></span>
+  </label>
+</div>
+
 <!-- Hidden fields for form submission (unchanged) -->
 <input type="hidden" id="startDate" name="startDate">
 <input type="hidden" id="endDate" name="endDate">
@@ -556,7 +564,35 @@ main{padding:28px 16px 100px}
 <h2>Last step — who are we talking to?</h2>
 <p class="step-desc">Name and email are all we need — we'll send your custom recommendation and full quote within 24 hours. Phone is optional. No sales calls unless you ask for one.</p>
 
-<div class="sub-section" style="padding-top:0;border-top:none;margin-top:0;margin-bottom:28px">
+<form data-clarity-mask="True" class="form-grid" name="event-planner" method="POST" data-netlify="true" id="eventForm" netlify-honeypot="bot-field"><p style="display:none" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p><input type="hidden" name="gclid"><input type="hidden" name="gclid_date"><input type="hidden" name="lead_source"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_adgroup"><input type="hidden" name="utm_term"><input type="hidden" name="utm_matchtype"><input type="hidden" name="utm_content"><input type="hidden" name="landing_page">
+<input type="hidden" name="form-name" value="event-planner">
+<input type="hidden" name="source" value="Website">
+<input type="hidden" name="inquiry-type" value="🎉 Event Space Inquiry">
+<input type="hidden" name="timePref" id="f-timePref">
+<input type="hidden" name="eventType" id="f-eventType">
+<input type="hidden" name="guestCount" id="f-guestCount">
+<input type="hidden" name="spaces" id="f-spaces">
+<input type="hidden" name="startDate" id="f-startDate">
+<input type="hidden" name="endDate" id="f-endDate">
+<input type="hidden" name="startTime" id="f-startTime">
+<input type="hidden" name="endTime" id="f-endTime">
+<input type="hidden" name="dateFlexible" id="f-dateFlexible">
+<input type="hidden" name="budget" id="f-budget">
+<input type="hidden" name="catering" id="f-catering">
+<input type="hidden" name="cateringAddress" id="f-cateringAddress">
+<input type="hidden" name="alcoholBarService" id="f-alcohol">
+<input type="hidden" name="barServiceType" id="f-barType">
+<input type="hidden" name="av" id="f-av">
+<input type="hidden" name="linen" id="f-linen">
+<input type="hidden" name="extras" id="f-extras">
+<input type="hidden" name="tourRequested" id="f-tourRequested">
+<input type="hidden" name="tourDate" id="f-tourDate">
+<input type="hidden" name="tourTime" id="f-tourTime">
+<input class="form-input" type="text" name="name" placeholder="Your name *" required aria-label="Your name *">
+<input class="form-input" type="email" name="email" placeholder="Email address *" required aria-label="Email address *">
+<input class="form-input" type="tel" name="phone" placeholder="Phone number (optional)" aria-label="Phone number (optional)">
+<input class="form-input full" type="text" name="company" placeholder="Company / Organization" aria-label="Company / Organization">
+<div class="full sub-section" style="margin-top:6px;padding-top:18px">
 <span class="sub-section-label">Would you like to tour the space first?</span>
 <p style="font-size:.85rem;color:var(--ash);margin-bottom:16px">Seeing it in person makes all the difference. Tours are free and take about 30 minutes.</p>
 <div class="options" id="tourYN">
@@ -581,33 +617,6 @@ main{padding:28px 16px 100px}
 </div>
 </div>
 </div>
-<form data-clarity-mask="True" class="form-grid" name="event-planner" method="POST" data-netlify="true" id="eventForm" netlify-honeypot="bot-field"><p style="display:none" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p><input type="hidden" name="gclid"><input type="hidden" name="gclid_date"><input type="hidden" name="lead_source"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_adgroup"><input type="hidden" name="utm_term"><input type="hidden" name="utm_matchtype"><input type="hidden" name="utm_content"><input type="hidden" name="landing_page">
-<input type="hidden" name="form-name" value="event-planner">
-<input type="hidden" name="source" value="Website">
-<input type="hidden" name="inquiry-type" value="🎉 Event Space Inquiry">
-<input type="hidden" name="timePref" id="f-timePref">
-<input type="hidden" name="eventType" id="f-eventType">
-<input type="hidden" name="guestCount" id="f-guestCount">
-<input type="hidden" name="spaces" id="f-spaces">
-<input type="hidden" name="startDate" id="f-startDate">
-<input type="hidden" name="endDate" id="f-endDate">
-<input type="hidden" name="startTime" id="f-startTime">
-<input type="hidden" name="endTime" id="f-endTime">
-<input type="hidden" name="budget" id="f-budget">
-<input type="hidden" name="catering" id="f-catering">
-<input type="hidden" name="cateringAddress" id="f-cateringAddress">
-<input type="hidden" name="alcoholBarService" id="f-alcohol">
-<input type="hidden" name="barServiceType" id="f-barType">
-<input type="hidden" name="av" id="f-av">
-<input type="hidden" name="linen" id="f-linen">
-<input type="hidden" name="extras" id="f-extras">
-<input type="hidden" name="tourRequested" id="f-tourRequested">
-<input type="hidden" name="tourDate" id="f-tourDate">
-<input type="hidden" name="tourTime" id="f-tourTime">
-<input class="form-input" type="text" name="name" placeholder="Your name *" required aria-label="Your name *">
-<input class="form-input" type="email" name="email" placeholder="Email address *" required aria-label="Email address *">
-<input class="form-input" type="tel" name="phone" placeholder="Phone number (optional)" aria-label="Phone number (optional)">
-<input class="form-input full" type="text" name="company" placeholder="Company / Organization" aria-label="Company / Organization">
 <div class="full" id="contactForm" style="margin-top:8px">
   <label class="form-label">Anything you want us to know?</label>
   <textarea class="form-input" name="notes" rows="4" placeholder="Special setup, theme, accessibility needs, timing notes, questions — anything at all. The more context you give us, the better your proposal will be." aria-label="Special setup, theme, accessibility needs, timing notes, questions — anything at all. The more context you give us, the better your proposal will be."></textarea>
@@ -667,7 +676,7 @@ const data = {
   startDate:'', endDate:'', startTime:'', endTime:'', budget:'',
   catering:'', cateringLabel:'', cateringAddress:'', alcohol:'', barType:'',
   av:[], linen:'', extras:[],
-  tourRequested:'', tourDate:'', tourTime:''
+  tourRequested:'', tourDate:'', tourTime:'', dateFlexible:''
 };
 const TOTAL_STEPS = 7;
 let currentStep = 1;
@@ -1080,10 +1089,6 @@ document.querySelectorAll('#tourYN .opt').forEach(o => {
     data.tourRequested = o.dataset.value;
     const box = document.getElementById('tourDateBox');
     box.classList.toggle('show', o.dataset.value === 'Yes');
-    // Auto-scroll to contact form after selection
-    if (o.dataset.value === 'No') {
-      setTimeout(() => document.getElementById('contactForm').scrollIntoView({behavior:'smooth', block:'start'}), 350);
-    }
   });
 });
 
@@ -1138,6 +1143,7 @@ function submitEvent() {
   data.endDate    = document.getElementById('endDate').value;
   data.startTime  = document.getElementById('startTime').value;
   data.endTime    = document.getElementById('endTime').value;
+  data.dateFlexible = document.getElementById('dateFlexible').checked ? 'Yes' : '';
   data.budget     = document.getElementById('budget').value;
   const timePrefEl = document.getElementById('wiz-time-pref');
   const timePrefForm = document.getElementById('f-timePref');
@@ -1153,6 +1159,7 @@ function submitEvent() {
   document.getElementById('f-endDate').value          = data.endDate;
   document.getElementById('f-startTime').value        = data.startTime;
   document.getElementById('f-endTime').value          = data.endTime;
+  document.getElementById('f-dateFlexible').value     = data.dateFlexible || '';
   document.getElementById('f-budget').value           = data.budget;
   document.getElementById('f-catering').value         = data.catering;
   document.getElementById('f-cateringAddress').value  = data.cateringAddress;
@@ -1174,7 +1181,7 @@ function submitEvent() {
   }
 
   const spaceTagsHtml = selectedSpaceNames.map(n => `<span class="result-space-tag">${n}</span>`).join('');
-  const dateStr = data.startDate ? `${data.startDate}${data.endDate && data.endDate !== data.startDate ? ' – ' + data.endDate : ''}` : 'Date TBD';
+  const dateStr = data.startDate ? `${data.startDate}${data.endDate && data.endDate !== data.startDate ? ' – ' + data.endDate : ''}` : (data.dateFlexible ? 'Flexible — no date yet' : 'Date TBD');
   const timeStr = data.startTime ? `${data.startTime}${data.endTime ? ' – ' + data.endTime : ''}` : 'Time TBD';
 
   document.getElementById('recommendation').innerHTML = `
@@ -1808,6 +1815,7 @@ document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',
   function wzUpdateNext(){
     const btn=document.getElementById('next3');
     if(!btn)return;
+    if(data.dateFlexible){btn.disabled=false;return;}
     if(!wzSelectedDate){btn.disabled=true;return;}
     const spaces=getWizSpaces();
     const hasEvent=spaces.some(s=>SPACE_CFG[s]&&SPACE_CFG[s].type==='event');
@@ -1836,10 +1844,27 @@ document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',
     wzSelectedDate=null;wzSelectedSlot=null;wzAltPanel=null;
     wzLoadMonth();
   };
+  // "I don't have a date yet": clears any chosen date and lets the lead continue as an inquiry.
+  function wzClearFlexible(){
+    if(!data.dateFlexible)return;
+    data.dateFlexible='';
+    const cb=document.getElementById('dateFlexible');if(cb)cb.checked=false;
+  }
+  window.wzClearFlexible=wzClearFlexible;
+  window.wzToggleFlexible=function(on){
+    data.dateFlexible=on?'Yes':'';
+    if(on){
+      wzSelectedDate=null;wzSelectedSlot=null;wzAltPanel=null;
+      ['startDate','endDate','startTime','endTime','startDateManual','endDateManual','startTimeManual','endTimeManual'].forEach(function(id){const el=document.getElementById(id);if(el)el.value='';});
+      wzRenderCal();
+    }
+    wzUpdateNext();
+  };
   window.wzSelectDate=function(dStr){
     wzSelectedDate=wzSelectedDate===dStr?null:dStr;
     wzSelectedSlot=null;
     wzAltPanel=null;
+    if(wzSelectedDate)wzClearFlexible();
     // Update hidden form fields
     const sd=document.getElementById('startDate');
     const ed=document.getElementById('endDate');
@@ -2161,8 +2186,9 @@ document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',
     const stH=document.getElementById('startTime');
     const etH=document.getElementById('endTime');
     if(sd)sd.value=s;if(ed)ed.value=e||s;if(stH)stH.value=st;if(etH)etH.value=et;
+    if(s)wzClearFlexible();
     const btn=document.getElementById('next3');
-    if(btn)btn.disabled=!s;
+    if(btn)btn.disabled=!s&&!data.dateFlexible;
   };
 
   async function wzLoadMonth(){
@@ -2253,6 +2279,8 @@ document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',
       if(typeof currentStep!=='undefined'&&currentStep===3){
         afterPaint(function(){
           if(currentStep!==3)return;
+          const cb=document.getElementById('dateFlexible');if(cb)cb.checked=!!data.dateFlexible;
+          wzUpdateNext();
           wzLoadMonth();
           wzUpdateTimeQual();
         });
@@ -2491,7 +2519,8 @@ function startFresh() {
   data.startDate=''; data.endDate=''; data.startTime=''; data.endTime=''; data.budget='';
   data.catering=''; data.cateringLabel=''; data.cateringAddress=''; data.alcohol=''; data.barType='';
   data.av=[]; data.linen=''; data.extras=[];
-  data.tourRequested=''; data.tourDate=''; data.tourTime='';
+  data.tourRequested=''; data.tourDate=''; data.tourTime=''; data.dateFlexible='';
+  var fx=document.getElementById('dateFlexible'); if(fx) fx.checked=false;
   // Reset wizard state
   wzAltPanel=null; wzBlockStart=null; wzBlockEnd=null; wzSelectedSlot=null; wzSelectedDate=null;
   currentStep=1;
@@ -2530,6 +2559,7 @@ function buildResumeSummary(saved) {
     items.push({l:'Spaces', v: names.join(', ')});
   }
   if (d.startDate)    items.push({l:'Date',          v: d.startDate + (d.endDate && d.endDate !== d.startDate ? ' – '+d.endDate : '')});
+  else if (d.dateFlexible) items.push({l:'Date', v:'Flexible'});
   if (d.cateringLabel) items.push({l:'Catering',     v: d.cateringLabel});
   if (d.barType)      items.push({l:'Bar',            v: d.barType});
   var daysAgo = Math.floor((Date.now() - saved.savedAt) / 86400000);

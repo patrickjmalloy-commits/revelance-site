@@ -3,8 +3,10 @@
 // Unlike calendar.js, which strips everything but times for the public
 // availability page, this returns full event details — so every data request
 // must carry a token that is only issued after the password check here, on the
-// server. The password lives in the ADMIN_EVENTS_PASSWORD environment variable;
-// changing it signs everyone out (tokens are signed with a key derived from it).
+// server. The passwords live in the ADMIN_EVENTS_PASSWORD and (optionally)
+// ADMIN_EVENTS_PASSWORD_2 environment variables, one person each; changing one
+// signs out only the people using it (tokens are signed with a key derived
+// from the password that issued them).
 //
 //   POST {password}                    -> {token, expires}   (12-hour token)
 //   GET  ?timeMin&timeMax  + Bearer    -> {timeMin, timeMax, calendars:[...]}
@@ -77,24 +79,26 @@ function detail(ev) {
 }
 
 exports.handler = async function (event) {
-  const PASSWORD = process.env.ADMIN_EVENTS_PASSWORD;
-  if (!PASSWORD || PASSWORD.length < 8) return reply(503, { error: 'not_configured' });
+  const PASSWORDS = [process.env.ADMIN_EVENTS_PASSWORD, process.env.ADMIN_EVENTS_PASSWORD_2]
+    .filter((p) => typeof p === 'string' && p.length >= 8);
+  if (!PASSWORDS.length) return reply(503, { error: 'not_configured' });
 
   if (event.httpMethod === 'POST') {
     let given = '';
     try { given = JSON.parse(event.body || '{}').password; } catch (e) { /* treated as wrong */ }
-    if (!passwordMatches(given, PASSWORD)) {
+    const matched = PASSWORDS.find((p) => passwordMatches(given, p));
+    if (!matched) {
       await sleep(900); // slows down guessing
       return reply(401, { error: 'wrong_password' });
     }
-    return reply(200, makeToken(PASSWORD));
+    return reply(200, makeToken(matched));
   }
 
   if (event.httpMethod !== 'GET') return reply(405, { error: 'method_not_allowed' });
 
   const auth = (event.headers && (event.headers.authorization || event.headers.Authorization)) || '';
   const token = auth.replace(/^Bearer\s+/i, '');
-  if (!tokenValid(token, PASSWORD)) return reply(401, { error: 'signed_out' });
+  if (!PASSWORDS.some((p) => tokenValid(token, p))) return reply(401, { error: 'signed_out' });
 
   const API_KEY = process.env.GOOGLE_CALENDAR_API_KEY;
   let CALENDAR_IDS = [];

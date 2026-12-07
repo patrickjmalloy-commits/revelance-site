@@ -83,7 +83,8 @@ reverts newer work.
 
 `/staff/events/` is the owner's private event schedule. Event details come only from
 `netlify/functions/events-admin.js`, after a server-side password check against the
-`ADMIN_EVENTS_PASSWORD` environment variable. Keep it noindex, out of the sitemap and
+`ADMIN_EVENTS_PASSWORD` or `ADMIN_EVENTS_PASSWORD_2` environment variables (one
+person each, set in Netlify, never in the repo). Keep it noindex, out of the sitemap and
 menus, with no analytics; never put event details in static files.
 
 ## Retired pages (so a ranking drop is not chased as a bug)

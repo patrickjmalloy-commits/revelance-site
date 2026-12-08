@@ -59,6 +59,7 @@ main{flex:1;max-width:680px;margin:0 auto;padding:40px 24px 80px;width:100%}
 .progress-dot.done{background:var(--gold-dark)}
 h1{font-size:1.8rem;font-weight:800;margin-bottom:8px;line-height:1.25}
 .step-desc{color:var(--ash);font-size:.95rem;margin-bottom:32px}
+.field-msg{color:#c0392b;font-size:.84rem;font-weight:600;line-height:1.4;min-height:0}.field-msg:empty{display:none}
 .step{display:none;animation:fadeIn .4s ease}
 .step.active{display:block}
 .step h1[tabindex="-1"]:focus,.step h2[tabindex="-1"]:focus,.step h3[tabindex="-1"]:focus{outline:none}
@@ -561,8 +562,9 @@ main{padding:28px 16px 100px}
 
 <!-- STEP 6: Contact -->
 <div class="step" data-step="6">
-<h2>Last step — who are we talking to?</h2>
-<p class="step-desc">Name and email are all we need — we'll send your custom recommendation and full quote within 24 hours. Phone is optional. No sales calls unless you ask for one.</p>
+<h2>Here's your match. Where should we send the quote?</h2>
+<p class="step-desc">Name and email are all we need — your full quote arrives within 24 hours. Phone is optional. No sales calls unless you ask for one.</p>
+<div class="result" id="matchCard" aria-live="polite"></div>
 
 <form data-clarity-mask="True" class="form-grid" name="event-planner" method="POST" data-netlify="true" id="eventForm" netlify-honeypot="bot-field"><p style="display:none" aria-hidden="true"><label>Leave this field empty<input name="bot-field" tabindex="-1" autocomplete="off"></label></p><input type="hidden" name="gclid"><input type="hidden" name="gclid_date"><input type="hidden" name="lead_source"><input type="hidden" name="utm_campaign"><input type="hidden" name="utm_adgroup"><input type="hidden" name="utm_term"><input type="hidden" name="utm_matchtype"><input type="hidden" name="utm_content"><input type="hidden" name="landing_page">
 <input type="hidden" name="form-name" value="event-planner">
@@ -590,6 +592,7 @@ main{padding:28px 16px 100px}
 <input type="hidden" name="tourTime" id="f-tourTime">
 <input class="form-input" type="text" name="name" placeholder="Your name *" required aria-label="Your name *">
 <input class="form-input" type="email" name="email" placeholder="Email address *" required aria-label="Email address *">
+<div class="full field-msg" id="contactFieldMsg" role="status" aria-live="polite"></div>
 <input class="form-input" type="tel" name="phone" placeholder="Phone number (optional)" aria-label="Phone number (optional)">
 <input class="form-input full" type="text" name="company" placeholder="Company / Organization" aria-label="Company / Organization">
 <div class="full sub-section" style="margin-top:6px;padding-top:18px">
@@ -633,7 +636,8 @@ main{padding:28px 16px 100px}
   </form>
   <p class="soft-ask-confirm" id="softAskConfirm">✓ Got it — we'll be in touch soon.</p>
 </div>
-<div class="step-nav"><button class="btn btn-outline" onclick="goStep(-1)">← Back</button><button class="btn btn-gold" onclick="submitEvent()">See My Recommendation →</button></div>
+<div class="field-msg" id="contactSubmitMsg" aria-live="polite" style="text-align:right;margin-bottom:8px"></div>
+<div class="step-nav"><button class="btn btn-outline" onclick="goStep(-1)">← Back</button><button class="btn btn-gold" onclick="submitEvent()">Send My Quote →</button></div>
 </div>
 
 <!-- STEP 7: Result -->
@@ -755,12 +759,14 @@ function goStepAfterPaint(currentStep) {
   if (typeof gtag !== 'undefined') {
     var stepLabels = {1:'event_type',2:'guest_count_and_spaces',3:'date_and_time',
                       4:'catering_and_bar',5:'av_and_extras',6:'contact_gate',7:'confirmation'};
-    gtag('event','wizard_step',{
+    var stepParams = {
       step_number: currentStep,
       step_name:   stepLabels[currentStep] || 'step_'+currentStep,
       event_category: 'event_planner_wizard',
       event_label: 'step_'+currentStep
-    });
+    };
+    if (currentStep === 4) stepParams.date_flexible = document.getElementById('dateFlexible') && document.getElementById('dateFlexible').checked ? 'yes' : 'no';
+    gtag('event','wizard_step',stepParams);
   }
   // ── Wizard abandonment tracking ─────────────────────────────────────
   if (currentStep === 6) {
@@ -1113,6 +1119,51 @@ document.querySelectorAll('#linenOpts .opt').forEach(o => {
 });
 
 // ── Submit ────────────────────────────────────────────────────────
+// ── Result card (shown at the top of step 6 before any details are asked for, and again on step 7) ──
+function collectStep3() {
+  // After a resume the step-3 inputs are empty while data already holds the saved values: keep them.
+  var flex = document.getElementById('dateFlexible');
+  if (!document.getElementById('startDate').value && !(flex && flex.checked) && (data.startDate || data.dateFlexible)) return;
+  data.startDate  = document.getElementById('startDate').value;
+  data.endDate    = document.getElementById('endDate').value;
+  data.startTime  = document.getElementById('startTime').value;
+  data.endTime    = document.getElementById('endTime').value;
+  data.dateFlexible = document.getElementById('dateFlexible').checked ? 'Yes' : '';
+  data.budget     = document.getElementById('budget').value;
+}
+function renderResultCard(targetId) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  const selectedSpaceNames = data.spaces.map(id => SPACES.find(s => s.id === id)?.name).filter(Boolean);
+  let primaryVenue = selectedSpaceNames[0] || 'Revel Room';
+  if (selectedSpaceNames.length === 0) {
+    const rec = SPACES.find(s => getSpaceStatus(s, data.guestCount, data.eventType).isRecommended);
+    if (rec) { primaryVenue = rec.name; selectedSpaceNames.push(rec.name); }
+  }
+
+  const spaceTagsHtml = selectedSpaceNames.map(n => `<span class="result-space-tag">${n}</span>`).join('');
+  const dateStr = data.startDate ? `${data.startDate}${data.endDate && data.endDate !== data.startDate ? ' – ' + data.endDate : ''}` : (data.dateFlexible ? 'Flexible — no date yet' : 'Date TBD');
+  const timeStr = data.startTime ? `${data.startTime}${data.endTime ? ' – ' + data.endTime : ''}` : 'Time TBD';
+
+  target.innerHTML = `
+    <h3>Recommended: ${primaryVenue}</h3>
+    <div class="result-venue">Revelance · 8460 Duke Blvd, Mason OH 45040</div>
+    <div style="margin-bottom:14px">${spaceTagsHtml || '<span class="result-space-tag">To be confirmed</span>'}</div>
+    <div class="result-details">
+      <div class="result-item"><div class="rlabel">Event Type</div>${data.eventType}</div>
+      <div class="result-item"><div class="rlabel">Guest Count</div>${data.guestCount} guests</div>
+      <div class="result-item"><div class="rlabel">Date</div>${dateStr}</div>
+      <div class="result-item"><div class="rlabel">Time</div>${timeStr}</div>
+      <div class="result-item"><div class="rlabel">Food</div>${data.cateringLabel || 'Not specified'}${data.cateringAddress ? ' — ' + data.cateringAddress : ''}</div>
+      <div class="result-item"><div class="rlabel">Bar</div>${data.barType || 'Not specified'}</div>
+      <div class="result-item"><div class="rlabel">A/V</div>${(data.av||[]).join(', ') || 'None selected'}</div>
+      <div class="result-item"><div class="rlabel">Linens</div>${data.linen || 'Not specified'}</div>
+      ${data.budget ? `<div class="result-item"><div class="rlabel">Budget</div>${data.budget}</div>` : ''}
+      ${data.tourRequested === 'Yes' ? `<div class="result-item" style="grid-column:1/-1"><div class="rlabel">Tour Requested</div>✓ ${data.tourDate ? data.tourDate + (data.tourTime ? ' · ' + data.tourTime : '') : 'Date TBD — we\'ll reach out to confirm'}</div>` : ''}
+    </div>
+    <div class="result-note">✦ No surprises. No mandatory catering. No event markup on drinks. Bartender included. All A/V and tech included in the room rate. Everything quoted upfront before you sign anything. Our events team will reach out within 24 hours.</div>`;
+}
+
 function submitEvent() {
   // ── Validate required contact fields ────────────────────────────────
   const nameInput  = document.querySelector('#eventForm [name="name"]');
@@ -1121,17 +1172,18 @@ function submitEvent() {
   const emailVal   = emailInput ? emailInput.value.trim() : '';
 
   if (!nameVal) {
-    if (nameInput) { nameInput.focus(); nameInput.style.borderColor = '#c0392b'; nameInput.setAttribute('placeholder', 'Your name is required *'); }
+    if (nameInput) { nameInput.focus(); nameInput.style.borderColor = '#c0392b'; }
+    showContactError('name', 'Add your name so we know who to send this to.');
     return;
   }
   if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-    if (emailInput) { emailInput.focus(); emailInput.style.borderColor = '#c0392b'; emailInput.setAttribute('placeholder', 'Valid email address required *'); }
+    if (emailInput) { emailInput.focus(); emailInput.style.borderColor = '#c0392b'; }
+    showContactError('email', 'Add an email address we can send your quote to.');
     return;
   }
 
   // Reset any error states
-  if (nameInput)  nameInput.style.borderColor  = '';
-  if (emailInput) emailInput.style.borderColor = '';
+  clearContactError();
 
   // Flag this submission as ready for proposal — appears at top of Netlify notification email
   var inqField = document.querySelector('[name="inquiry-type"]');
@@ -1139,12 +1191,7 @@ function submitEvent() {
     ? '🎉 LARGE EVENT INQUIRY (' + (data.guestCount || '') + ' guests) — wants to talk'
     : '🎉 READY FOR PROPOSAL — Event Space Inquiry';
   // Collect date/time/budget from inputs
-  data.startDate  = document.getElementById('startDate').value;
-  data.endDate    = document.getElementById('endDate').value;
-  data.startTime  = document.getElementById('startTime').value;
-  data.endTime    = document.getElementById('endTime').value;
-  data.dateFlexible = document.getElementById('dateFlexible').checked ? 'Yes' : '';
-  data.budget     = document.getElementById('budget').value;
+  collectStep3();
   const timePrefEl = document.getElementById('wiz-time-pref');
   const timePrefForm = document.getElementById('f-timePref');
   if (timePrefEl && timePrefForm) timePrefForm.value = timePrefEl.value || '';
@@ -1172,41 +1219,14 @@ function submitEvent() {
   document.getElementById('f-tourDate').value         = data.tourDate || '';
   document.getElementById('f-tourTime').value         = data.tourTime || '';
 
-  // Build result card
-  const selectedSpaceNames = data.spaces.map(id => SPACES.find(s => s.id === id)?.name).filter(Boolean);
-  let primaryVenue = selectedSpaceNames[0] || 'Revel Room';
-  if (selectedSpaceNames.length === 0) {
-    const rec = SPACES.find(s => getSpaceStatus(s, data.guestCount, data.eventType).isRecommended);
-    if (rec) { primaryVenue = rec.name; selectedSpaceNames.push(rec.name); }
-  }
-
-  const spaceTagsHtml = selectedSpaceNames.map(n => `<span class="result-space-tag">${n}</span>`).join('');
-  const dateStr = data.startDate ? `${data.startDate}${data.endDate && data.endDate !== data.startDate ? ' – ' + data.endDate : ''}` : (data.dateFlexible ? 'Flexible — no date yet' : 'Date TBD');
-  const timeStr = data.startTime ? `${data.startTime}${data.endTime ? ' – ' + data.endTime : ''}` : 'Time TBD';
-
-  document.getElementById('recommendation').innerHTML = `
-    <h3>Recommended: ${primaryVenue}</h3>
-    <div class="result-venue">Revelance · 8460 Duke Blvd, Mason OH 45040</div>
-    <div style="margin-bottom:14px">${spaceTagsHtml || '<span class="result-space-tag">To be confirmed</span>'}</div>
-    <div class="result-details">
-      <div class="result-item"><div class="rlabel">Event Type</div>${data.eventType}</div>
-      <div class="result-item"><div class="rlabel">Guest Count</div>${data.guestCount} guests</div>
-      <div class="result-item"><div class="rlabel">Date</div>${dateStr}</div>
-      <div class="result-item"><div class="rlabel">Time</div>${timeStr}</div>
-      <div class="result-item"><div class="rlabel">Food</div>${data.cateringLabel || 'Not specified'}${data.cateringAddress ? ' — ' + data.cateringAddress : ''}</div>
-      <div class="result-item"><div class="rlabel">Bar</div>${data.barType || 'Not specified'}</div>
-      <div class="result-item"><div class="rlabel">A/V</div>${(data.av||[]).join(', ') || 'None selected'}</div>
-      <div class="result-item"><div class="rlabel">Linens</div>${data.linen || 'Not specified'}</div>
-      ${data.budget ? `<div class="result-item"><div class="rlabel">Budget</div>${data.budget}</div>` : ''}
-      ${data.tourRequested === 'Yes' ? `<div class="result-item" style="grid-column:1/-1"><div class="rlabel">Tour Requested</div>✓ ${data.tourDate ? data.tourDate + (data.tourTime ? ' · ' + data.tourTime : '') : 'Date TBD — we\'ll reach out to confirm'}</div>` : ''}
-    </div>
-    <div class="result-note">✦ No surprises. No mandatory catering. No event markup on drinks. Bartender included. All A/V and tech included in the room rate. Everything quoted upfront before you sign anything. Our events team will reach out within 24 hours.</div>`;
+  renderResultCard('recommendation');
 
   // ── GA4 conversion event ────────────────────────────────────────────
   if (typeof gtag !== 'undefined') {
     gtag('event','wizard_submitted',{
       event_category: 'event_planner_wizard',
       event_label:    'form_submitted',
+      date_flexible:  data.dateFlexible ? 'yes' : 'no',
       value:          1
     });
   }
@@ -2511,6 +2531,45 @@ function rvFlushSoft() {
   }
 }
 window.addEventListener('pagehide', rvFlushSoft);
+
+// ── Contact-step validation messages (under the field and beside the button) ──
+function showContactError(field, text) {
+  var a = document.getElementById('contactFieldMsg'), b = document.getElementById('contactSubmitMsg');
+  if (a) a.textContent = text;
+  if (b) b.textContent = text;
+  if (typeof gtag !== 'undefined') gtag('event', 'wizard_contact_error', { field: field, event_category: 'event_planner_wizard' });
+}
+function clearContactError() {
+  var a = document.getElementById('contactFieldMsg'), b = document.getElementById('contactSubmitMsg');
+  if (a) a.textContent = '';
+  if (b) b.textContent = '';
+  var n = document.querySelector('#eventForm [name="name"]'), e = document.querySelector('#eventForm [name="email"]');
+  if (n) n.style.borderColor = '';
+  if (e) e.style.borderColor = '';
+}
+(function () {
+  var n = document.querySelector('#eventForm [name="name"]'), e = document.querySelector('#eventForm [name="email"]');
+  function check() {
+    var okName = n && n.value.trim(), okEmail = e && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.value.trim());
+    var msg = document.getElementById('contactFieldMsg');
+    if (!msg || !msg.textContent) return;
+    if ((msg.textContent.indexOf('name') > -1 && okName) || (msg.textContent.indexOf('email') > -1 && okEmail)) clearContactError();
+  }
+  if (n) n.addEventListener('input', check);
+  if (e) e.addEventListener('input', check);
+})();
+// Show the match card as soon as the visitor reaches step 6 (goStep itself is untouched).
+(function () {
+  var inner = window.goStep;
+  if (typeof inner !== 'function') return;
+  window.goStep = function (dir) {
+    inner(dir);
+    if (typeof currentStep !== 'undefined' && currentStep === 6) {
+      collectStep3();
+      afterPaint(function () { if (currentStep === 6) renderResultCard('matchCard'); });
+    }
+  };
+})();
 
 // ── Wizard progress save/resume ──────────────────────────────────────────────
 function startFresh() {

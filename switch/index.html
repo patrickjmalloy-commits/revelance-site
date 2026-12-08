@@ -890,7 +890,7 @@ EXECUTIVE OFFICE CARD (waitlist version):
         if(cn&&cn.value.trim()&&cpc&&cpc.value)url+='&ccode='+encodeURIComponent(cpc.value)+'&cname='+encodeURIComponent(cn.value.trim());}
       var go=function(){window.location=url;};
       fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body})
-        .then(function(r){if(r&&r.ok&&typeof gtag==='function'){gtag('event',event);}go();})
+        .then(function(r){if(r&&r.ok&&typeof gtag==='function'){gtag('event',event,event==='book_tour'?{interest:'Coworking Switch'}:{});}go();})
         .catch(go);
     });
   }
